@@ -294,46 +294,99 @@ An independent `POST /api/v1/caption-reviews` endpoint is a future extension, no
 
 The initial design proposed more granular files; the implementation keeps related graph state/nodes together and frontend request state in pages. Current structure:
 
+This tree follows the tracked project files. `api/` and `repositories/` are intentionally collapsed, and Python package `__init__.py` files are omitted. Local secrets, runtime data, dependencies, and build outputs are excluded by `.gitignore`.
+
 ```text
-backend/
+backend/                                        # Python/FastAPI backend
   app/
-    main.py                     # Application assembly and lifecycle
-    api/
-      router.py                 # Unified /api/v1 routing
-      errors.py                 # HTTP error translation and redaction
-      middleware.py             # Request IDs, origin and size checks
-      routes/
-        health.py               # Liveness and readiness
-        characters.py           # Character profiles
-        model_configs.py        # Configuration, testing, activation
-        caption_runs.py         # Run creation and result retrieval
-    core/                       # Settings, encryption, errors, outbound policy
-    schemas/                    # Pydantic request and response contracts
-    db/                         # PostgreSQL models and async sessions
-    services/                   # Business rules, workflows, transactions
-    repositories/
-      character_repository.py   # Character and version persistence
-      model_config_repository.py # Configuration access, locks, activation
-      run_repository.py         # Runs, captions, and reviews
-    llm/                        # LangChain gateway and independent prompts
-    workflows/                  # LangGraph state, nodes, and retry branches
-    checks/                     # Format and review-evidence validation
-    data/oliver.json
-  migrations/                   # Explicit Alembic schema migrations
-  tests/
-  run.py                        # Includes Windows event-loop support
-frontend/
-  src/App.tsx                   # Workspace and saved-result restoration
-  src/pages/ApiSettings.tsx      # API settings
-  src/components/               # Profile editor, caption cards, shared UI
-  src/api/                      # HTTP client
-  src/types/                    # API types
-  src/styles/                   # Design tokens and layout
-  tests/                        # Browser interactions
-scripts/                        # Database, start/stop, isolated test helpers
-compose.yaml
-docs/part2-option-a-design.md
-docs/verification.md
+    api/                                        # HTTP routing, middleware, and errors (collapsed)
+    checks/                                     # Format and review-evidence validation
+      rules.py
+    core/                                       # Settings, encryption, errors, outbound policy
+      config.py
+      endpoint_policy.py
+      errors.py
+      secrets.py
+    data/
+      oliver.json
+    db/                                         # PostgreSQL models and sessions
+      models.py
+      session.py
+    llm/                                        # Model gateway and prompts
+      model.py
+      prompts.py
+    repositories/                               # Database access (collapsed)
+    schemas/                                    # Request and response contracts
+      caption.py
+      character.py
+      model_config.py
+      run.py
+    services/                                   # Business logic and transaction ownership
+      character_service.py
+      health_service.py
+      model_config_service.py
+      run_service.py
+    workflows/                                  # LangGraph workflow
+      character_graph.py
+    main.py                                     # Application assembly and lifecycle
+  migrations/                                   # Alembic migrations
+    versions/
+      d22934ee9b3d_initial_character_agent_schema.py
+    env.py
+    script.py.mako
+  tests/                                        # Backend and PostgreSQL integration tests
+    conftest.py
+    test_api.py
+    test_graph.py
+    test_model_config.py
+    test_persistence.py
+    test_rules.py
+  .env.example
+  .python-version
+  alembic.ini
+  pyproject.toml
+  run.py                                        # Backend startup with Windows event-loop support
+  uv.lock                                       # Locked Python dependencies
+docs/                                           # Design and verification records
+  part2-option-a-design.md
+  verification.md
+frontend/                                       # React/TypeScript frontend
+  src/
+    api/                                        # HTTP client (collapsed)
+    components/                                 # Profile editor, result cards, shared UI
+      CaptionCard.tsx
+      CharacterProfileForm.tsx
+      ui.tsx
+    pages/
+      ApiSettings.tsx                           # Model API settings
+    styles/                                     # Design tokens and layout
+      global.css
+      tokens.css
+    types/                                      # API types
+      api.ts
+    App.tsx                                     # Workspace and result restoration
+    main.tsx
+    vite-env.d.ts
+  tests/                                        # Browser interaction tests
+    studio.spec.ts
+  .env.example
+  index.html
+  package-lock.json                             # Locked frontend dependencies
+  package.json
+  playwright.config.ts
+  tsconfig.json
+  vite.config.ts
+scripts/                                        # Local database, application lifecycle, and test helpers
+  local_postgres.py
+  start-dev.ps1
+  stop-dev.ps1
+  test_backend.py
+.env.example
+.gitignore
+compose.yaml                                    # Docker PostgreSQL configuration
+notes.md                                        # Project notes
+README.md
+task_plan.md                                    # Implementation progress
 ```
 
 Frontend calls are centralized in api/client.ts. AbortController and disabled concurrent submission prevent stale generation requests. TypeScript contracts match FastAPI schemas; OpenAPI type generation can be added later. API modules contain no direct model calls or database queries; services coordinate the graph and repositories. Prompts and the default profile stay outside routes and visual components. Injected gateways support meaningful failure-path tests.
