@@ -1,0 +1,38 @@
+[project]
+name = "oliver-character-agent"
+version = "0.1.0"
+description = "Character captions with evidence-based review"
+requires-python = ">=3.12,<3.14"
+dependencies = [
+  "fastapi>=0.115,<1",
+  "uvicorn>=0.34,<1",
+  "pydantic-settings>=2.7,<3",
+  "sqlalchemy[asyncio]>=2.0,<2.1",
+  "psycopg[binary]>=3.2,<4",
+  "alembic>=1.14,<2",
+  "langchain>=1,<2",
+  "langchain-openai>=1,<1.2",
+  "langgraph>=1,<2",
+  "cryptography>=44",
+  "httpx>=0.28,<0.29",
+  "httpcore>=1,<2",
+  "emoji>=2.14,<3",
+  "openai>=2,<3",
+]
+
+[dependency-groups]
+dev = ["pytest>=8,<10", "pytest-asyncio>=0.25,<2", "ruff>=0.11,<1"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+pythonpath = ["."]
+testpaths = ["tests"]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I"]
+ignore = ["E501"]

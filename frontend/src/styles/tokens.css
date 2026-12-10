@@ -1,0 +1,20 @@
+:root {
+  --background: #f7f7f5;
+  --surface: #fff;
+  --text: #292929;
+  --muted: #666661;
+  --border: #e8e7e2;
+  --gold: #b59a5b;
+  --gold-strong: #75602e;
+  --gold-soft: #f4efe3;
+  --radius-card: 20px;
+  --radius-control: 12px;
+  --shadow: 0 4px 24px #29292903;
+  font-family:
+    "Avenir Next", "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  color: var(--text);
+  background: var(--background);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
