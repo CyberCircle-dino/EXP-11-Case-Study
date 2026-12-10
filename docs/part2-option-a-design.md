@@ -294,99 +294,43 @@ An independent `POST /api/v1/caption-reviews` endpoint is a future extension, no
 
 The initial design proposed more granular files; the implementation keeps related graph state/nodes together and frontend request state in pages. Current structure:
 
-This tree follows the tracked project files. `api/` and `repositories/` are intentionally collapsed, and Python package `__init__.py` files are omitted. Local secrets, runtime data, dependencies, and build outputs are excluded by `.gitignore`.
+A compact view of the actual project: module contents are collapsed, with only key entry points and dependency files shown.
 
 ```text
-backend/                                        # Python/FastAPI backend
+backend/
   app/
-    api/                                        # HTTP routing, middleware, and errors (collapsed)
-    checks/                                     # Format and review-evidence validation
-      rules.py
-    core/                                       # Settings, encryption, errors, outbound policy
-      config.py
-      endpoint_policy.py
-      errors.py
-      secrets.py
-    data/
-      oliver.json
-    db/                                         # PostgreSQL models and sessions
-      models.py
-      session.py
-    llm/                                        # Model gateway and prompts
-      model.py
-      prompts.py
-    repositories/                               # Database access (collapsed)
-    schemas/                                    # Request and response contracts
-      caption.py
-      character.py
-      model_config.py
-      run.py
-    services/                                   # Business logic and transaction ownership
-      character_service.py
-      health_service.py
-      model_config_service.py
-      run_service.py
-    workflows/                                  # LangGraph workflow
-      character_graph.py
-    main.py                                     # Application assembly and lifecycle
-  migrations/                                   # Alembic migrations
-    versions/
-      d22934ee9b3d_initial_character_agent_schema.py
-    env.py
-    script.py.mako
-  tests/                                        # Backend and PostgreSQL integration tests
-    conftest.py
-    test_api.py
-    test_graph.py
-    test_model_config.py
-    test_persistence.py
-    test_rules.py
-  .env.example
-  .python-version
-  alembic.ini
-  pyproject.toml
-  run.py                                        # Backend startup with Windows event-loop support
-  uv.lock                                       # Locked Python dependencies
-docs/                                           # Design and verification records
-  part2-option-a-design.md
-  verification.md
-frontend/                                       # React/TypeScript frontend
+    api/             # HTTP routing, middleware, and errors
+    checks/          # Format and review-evidence validation
+    core/            # Settings, encryption, and outbound policy
+    data/            # Default character profile
+    db/              # PostgreSQL models and sessions
+    llm/             # Model gateway and prompts
+    repositories/    # Database access
+    schemas/         # Request and response contracts
+    services/        # Business logic and transactions
+    workflows/       # LangGraph workflow
+    main.py          # Application assembly
+  migrations/        # Alembic schema migrations
+  tests/             # Backend and database tests
+  run.py             # Backend startup
+  pyproject.toml     # Python dependencies and tooling
+  uv.lock            # Locked Python dependencies
+docs/                # Design and verification records
+frontend/
   src/
-    api/                                        # HTTP client (collapsed)
-    components/                                 # Profile editor, result cards, shared UI
-      CaptionCard.tsx
-      CharacterProfileForm.tsx
-      ui.tsx
-    pages/
-      ApiSettings.tsx                           # Model API settings
-    styles/                                     # Design tokens and layout
-      global.css
-      tokens.css
-    types/                                      # API types
-      api.ts
-    App.tsx                                     # Workspace and result restoration
-    main.tsx
-    vite-env.d.ts
-  tests/                                        # Browser interaction tests
-    studio.spec.ts
-  .env.example
-  index.html
-  package-lock.json                             # Locked frontend dependencies
-  package.json
-  playwright.config.ts
-  tsconfig.json
-  vite.config.ts
-scripts/                                        # Local database, application lifecycle, and test helpers
-  local_postgres.py
-  start-dev.ps1
-  stop-dev.ps1
-  test_backend.py
-.env.example
-.gitignore
-compose.yaml                                    # Docker PostgreSQL configuration
-notes.md                                        # Project notes
+    api/             # HTTP client
+    components/      # Shared UI and business components
+    pages/           # Page components
+    styles/          # Design tokens and layout
+    types/           # API types
+    App.tsx          # Workspace and navigation
+    main.tsx         # React entry point
+  tests/             # Browser interaction tests
+  package.json       # Frontend dependencies and commands
+  package-lock.json  # Locked frontend dependencies
+scripts/             # Database, startup, shutdown, and test helpers
+compose.yaml         # Docker PostgreSQL configuration
 README.md
-task_plan.md                                    # Implementation progress
 ```
 
 Frontend calls are centralized in api/client.ts. AbortController and disabled concurrent submission prevent stale generation requests. TypeScript contracts match FastAPI schemas; OpenAPI type generation can be added later. API modules contain no direct model calls or database queries; services coordinate the graph and repositories. Prompts and the default profile stay outside routes and visual components. Injected gateways support meaningful failure-path tests.
